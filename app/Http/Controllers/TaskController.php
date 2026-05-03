@@ -117,7 +117,7 @@ class TaskController extends Controller
         $task->update([
             'status' => $task->status === 'pending' ? 'done' : 'pending',
         ]);
-        // Like: return Ok(new { status = task.Status }) in C#
+
         return response()->json(['status' => $task->status]);
     }
 }
