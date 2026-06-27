@@ -34,3 +34,23 @@
     <input type="date" name="duedate" class="form-control"
            value="{{ old('duedate', isset($task) && $task->duedate ? $task->duedate->format('Y-m-d') : '') }}">
 </div>
+<div class="mb-3">
+    <label class="form-label">Group (Optional)</label>
+    <select name="group_id" class="form-select">
+        <option value="">Not assigned to a group</option>
+        @forelse($groups as $group)
+            <option value="{{ $group->id }}"
+                {{ old('group_id', $task->group_id ?? '') == $group->id ? 'selected' : '' }}>
+                {{ $group->name }}
+            </option>
+        @empty
+            <option value="" disabled>No groups available</option>
+        @endforelse
+    </select>
+</div>
+<div class="mb-3">
+    <label class="form-label">Attachment (Optional)</label>
+    <input type="file" name="attachment" class="form-control" 
+           accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.txt">
+    <small style="color:var(--muted)">PDF, Word, .txt or Image files</small>
+</div>

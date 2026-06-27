@@ -4,11 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'TaskFlow')</title>
-    {{-- Im not good at styling by myself, so I used help from AI to have a better and more visually appealing stlye for the app. 
-        It helped me come up with a nicer color-sheme and design for the frontend --}}
+
     {{-- Bootstrap base --}}
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    {{-- Distinctive font pairing: DM Mono for UI labels + Fraunces for headings --}}
+    {{-- Fonts --}}
     <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Fraunces:ital,wght@0,300;0,600;1,300&display=swap" rel="stylesheet">
 
     <style>
@@ -20,7 +19,7 @@
             --border:    #2a2d35;
             --text:      #e8e9ec;
             --muted:     #6b7280;
-            --accent:    #6ee7b7;   /* mint green — sharp, memorable */
+            --accent:    #6ee7b7;
             --warn:      #fbbf24;
             --danger:    #f87171;
             --pending:   #fbbf24;
@@ -70,6 +69,23 @@
         .app-nav .brand span {
             color: var(--muted);
             font-weight: 300;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .nav-link {
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 12px;
+            transition: color 0.2s;
+        }
+
+        .nav-link:hover {
+            color: var(--text);
         }
 
         /* ── Container ── */
@@ -225,16 +241,16 @@
         }
         .toggle-btn .status-badge:hover { opacity: 0.7; }
 
-        /* Spinner shown during AJAX call */
         .toggle-btn.loading .status-badge {
             opacity: 0.5;
             pointer-events: none;
         }
 
         /* ── Due date ── */
-.due-done    { color: var(--done); }
-.due-future  { color: var(--warn); }
-.overdue     { color: var(--danger); }
+        .due-date { color: var(--muted); font-size: 11px; }
+        .due-date.overdue { color: var(--danger); }
+        .due-done { color: var(--done); }
+        .due-future { color: var(--warn); }
 
         /* ── Empty state ── */
         .empty-state {
@@ -264,7 +280,7 @@
         }
         .page-item.disabled .page-link { opacity: 0.3; }
 
-        /* ── Form styles (used in create/edit) ── */
+        /* ── Form styles ── */
         .form-card {
             background: var(--surface);
             border: 1px solid var(--border);
@@ -295,7 +311,6 @@
         }
         .form-control::placeholder { color: var(--muted) !important; }
 
-        /* calendar icon color fix for dark inputs */
         input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1); }
 
         .alert-danger-custom {
@@ -307,15 +322,30 @@
             margin-bottom: 1rem;
             font-size: 12px;
         }
-
-        .due-muted { color: var(--muted); }
     </style>
 </head>
 <body>
 
 <nav class="app-nav">
-    <a href="{{ route('tasks.index') }}" class="brand">TaskManager<span>.app</span></a>
-    <a href="{{ route('tasks.create') }}" class="btn-accent">+ New task</a>
+    <div class="nav-left">
+        <a href="{{ route('tasks.index') }}" class="brand">Activites</a>
+        <a href="{{ route('groups.index') }}" class="brand">Groups</a>
+    </div>
+    <div class="nav-right">
+        @auth
+            <a href="{{ route('tasks.create') }}" class="btn-accent">Plan activity</a>
+            <a href="{{ route('groups.create') }}" class="btn-accent">Create Group</a>
+            <a href="{{ route('profile.edit') }}" class="nav-link">Profile</a>
+            <form method="POST" action="{{ route('logout') }}" style="display:inline">
+                @csrf
+                <button type="submit" class="nav-link" style="background:none; border:none; cursor:pointer; padding:0;">Logout</button>
+            </form>
+        @endauth
+        @guest
+            <a href="{{ route('login') }}" class="nav-link">Login</a>
+            <a href="{{ route('register') }}" class="nav-link">Register</a>
+        @endguest
+    </div>
 </nav>
 
 <div class="app-body">

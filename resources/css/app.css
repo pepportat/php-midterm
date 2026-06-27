@@ -1,11 +1,173 @@
-@import 'tailwindcss';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
-@source '../**/*.blade.php';
-@source '../**/*.js';
+:root {
+    --accent: #2563eb;
+    --danger: #dc2626;
+    --muted: #6b7280;
+    --surface2: #eef2f7;
+}
 
-@theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+.d-flex { display: flex; }
+.d-inline { display: inline; }
+.align-items-center { align-items: center; }
+.align-items-baseline { align-items: baseline; }
+.justify-content-between { justify-content: space-between; }
+.justify-content-center { justify-content: center; }
+.gap-2 { gap: 0.5rem; }
+.gap-3 { gap: 0.75rem; }
+.mb-0 { margin-bottom: 0; }
+.mb-3 { margin-bottom: 0.75rem; }
+.mb-4 { margin-bottom: 1rem; }
+.mt-4 { margin-top: 1rem; }
+.text-center { text-align: center; }
+.text-muted { color: var(--muted); }
+
+.form-card,
+.table-container {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 1rem;
+}
+
+.form-label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #374151;
+}
+
+.form-control,
+.form-select {
+    width: 100%;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    padding: 0.55rem 0.7rem;
+    background: white;
+}
+
+.task-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.task-table th,
+.task-table td {
+    border-bottom: 1px solid #e5e7eb;
+    padding: 0.8rem;
+    text-align: left;
+}
+
+.task-table th {
+    background: #f9fafb;
+    color: #4b5563;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+}
+
+.task-title { font-weight: 600; color: #111827; }
+.task-desc { color: var(--muted); font-size: 0.85rem; margin-top: 0.2rem; }
+
+.btn-accent,
+.btn-ghost,
+.btn-danger-ghost {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    padding: 0.45rem 0.75rem;
+    font-size: 0.85rem;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.btn-accent {
+    background: var(--accent);
+    color: white;
+}
+
+.btn-ghost {
+    background: white;
+    color: #374151;
+    border-color: #d1d5db;
+}
+
+.btn-danger-ghost {
+    background: white;
+    color: var(--danger);
+    border-color: #fecaca;
+}
+
+.filter-bar {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.pill {
+    border: 1px solid #d1d5db;
+    border-radius: 999px;
+    padding: 0.35rem 0.75rem;
+    color: #374151;
+    text-decoration: none;
+    font-size: 0.85rem;
+}
+
+.active-all,
+.active-pending,
+.active-done {
+    background: #111827;
+    border-color: #111827;
+    color: white;
+}
+
+.toggle-btn {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+}
+
+.status-badge,
+.due-date {
+    border-radius: 999px;
+    padding: 0.25rem 0.55rem;
+    font-size: 0.78rem;
+}
+
+.status-pending { background: #fef3c7; color: #92400e; }
+.status-done { background: #dcfce7; color: #166534; }
+.overdue { background: #fee2e2; color: #991b1b; }
+.due-future { background: #dbeafe; color: #1e40af; }
+.due-done { background: #e5e7eb; color: #4b5563; }
+
+.alert-danger-custom,
+.alert-danger {
+    border: 1px solid #fecaca;
+    background: #fef2f2;
+    color: #991b1b;
+    border-radius: 6px;
+    padding: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.empty-state {
+    padding: 2rem;
+    text-align: center;
+    color: var(--muted);
+}
+
+.member-remove {
+    background: none;
+    border: none;
+    color: var(--danger);
+    cursor: pointer;
+    font-size: 12px;
 }

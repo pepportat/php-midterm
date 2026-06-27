@@ -24,6 +24,21 @@
        class="pill {{ $status === 'done' ? 'active-done' : '' }}">done</a>
 </div>
 
+
+<div class="mb-3">
+    <label class="form-label" style="font-size:10px">Filter by group:</label>
+    <select class="form-select" style="max-width:220px" onchange="location.href=this.value">
+        <option value="{{ route('tasks.index', array_filter(['status' => $status, 'searchterm' => $searchterm])) }}">All groups</option>
+        @forelse($groups as $group)
+            <option value="{{ route('tasks.index', array_filter(['status' => $status, 'searchterm' => $searchterm, 'group_id' => $group->id])) }}"
+                {{ $groupId == $group->id ? 'selected' : '' }}>
+                {{ $group->name }}
+            </option>
+        @empty
+            <option value="" disabled>No groups yet</option>
+        @endforelse
+    </select>
+</div>
 <table class="task-table">
     <thead>
         <tr>
@@ -70,8 +85,9 @@
                 @endif
             </td>
             <td style="text-align:right; white-space:nowrap">
+                <a href="{{ route('tasks.show', $task) }}" class="btn-ghost">view</a>
                 <a href="{{ route('tasks.edit', $task) }}" class="btn-ghost">edit</a>
-
+                
                 <form action="{{ route('tasks.destroy', $task) }}" method="POST"
                       class="d-inline" onsubmit="return confirm('Delete this task?')">
                     @csrf @method('DELETE')
@@ -83,7 +99,6 @@
         <tr>
             <td colspan="4">
                 <div class="empty-state">
-                    <div class="icon">📭</div>
                     <div>No tasks here</div>
                     <a href="{{ route('tasks.create') }}" style="color:var(--accent)">Create one →</a>
                 </div>
@@ -147,3 +162,4 @@ async function toggleStatus(btn) {
 </script>
 
 @endsection
+

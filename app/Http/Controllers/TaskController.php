@@ -13,22 +13,21 @@ class TaskController extends Controller
     {
         $status = $request->query('status'); 
         $searchterm = $request->query('searchterm');
-
-        // Filter task by status and search term in description as well as title
-        $tasks = Task::when($status, function ($query, $status) {
-                return $query->where('status', $status);
-            })
-            ->when($searchterm, function ($query, $searchterm) {
-                return $query->where(function ($subquery) use ($searchterm) {
-                    $subquery->where('title','like','%'. $searchterm .'%')
-                    ->orWhere('description','like','%'. $searchterm .'%');
-                });
-            })
+        $groupId = $request->query('group_id');
+        
+        // Filter task by group, status and search term in description as well as title
+        $tasks = auth()->user()->tasks()
+            ->when($status, fn($query) => $query->where('status', $status))
+            ->when($searchterm, fn($query) => $query->where('title', 'like', "%$searchterm%"))
+            ->when($groupId, fn($query) => $query->where('group_id', $groupId))
             ->orderBy('duedate', 'asc')
             ->paginate(5)
-            ->appends($request->query());
+            ->withQueryString();
 
-        return view('tasks.index', compact('tasks', 'status', 'searchterm')); 
+        $groups = auth()->user()->groups;     
+
+
+     return view('tasks.index', compact('tasks', 'status', 'searchterm', 'groups', 'groupId'));
 
     }
 
@@ -37,7 +36,8 @@ class TaskController extends Controller
      */
     public function create()
     {
-        return view('tasks.create');
+        $groups = auth()->user()->groups;
+        return view('tasks.create', compact('groups'));
     }
 
     /**
@@ -45,16 +45,29 @@ class TaskController extends Controller
      */
     public function store(Request $request)
     {
-        $request->validate([
-            'title'       => 'required|string|max:255',
+        $validated = $request->validate([
+            'title' => 'required|string|max:255',
             'description' => 'nullable|string',
-            'status'      => 'required|in:pending,done',
-            'duedate'     => 'nullable|date',
+            'status' => 'required|in:pending,done',
+            'duedate' => 'nullable|date',
+            'group_id' => 'nullable|exists:groups,id',
+            'attachment' => 'nullable|file|max:10240'
         ]);
 
-        Task::create($request->only(['title', 'description', 'status', 'duedate']));
+        // Task::create($request->only(['title', 'description', 'status', 'duedate']));
+        $taskData = collect($validated)->except('attachment')->toArray();
+        $task = auth()->user()->tasks()->create($taskData);
 
-        // Redirect with flash message — like TempData["Success"]
+        if ($request->hasFile('attachment')) {
+            $file = $request->file('attachment');
+            $path = $file->store('attachments', 'public');  // Saves to storage/app/public/attachments/
+            
+            $task->attachments()->create([
+                'filename'  => $file->getClientOriginalName(),
+                'file_path' => $path,
+                'mime_type' => $file->getMimeType(),
+        ]);
+    }
         return redirect()->route('tasks.index')
                          ->with('success', 'Task created successfully!');
     }
@@ -64,6 +77,7 @@ class TaskController extends Controller
      */
     public function show(Task $task)
     {
+        $this->authorize('view', $task); 
         return view('tasks.show', compact('task'));
     }
 
@@ -72,24 +86,42 @@ class TaskController extends Controller
      */
     public function edit(Task $task)
     {
-        return view('tasks.edit', compact('task'));
+        // return view('tasks.edit', compact('task'));
+        $this->authorize('update', $task); 
+        $groups = auth()->user()->groups;
+        return view('tasks.edit', compact('task', 'groups'));
     }
+
     /**
      * Update the specified Task in storage.
      */
     public function update(Request $request, Task $task)
     {
-        $request->validate([
-            'title'       => 'required|string|max:255',
+        $this->authorize('update', $task); 
+        $validated = $request->validate([
+            'title' => 'required|string|max:255',
             'description' => 'nullable|string',
-            'status'      => 'required|in:pending,done',
-            'duedate'     => 'nullable|date',
+            'status' => 'required|in:pending,done',
+            'duedate' => 'nullable|date',
+            'group_id' => 'nullable|exists:groups,id', 
+            'attachment' => 'nullable|file|max:10240',
         ]);
 
-        $task->update($request->only(['title', 'description', 'status', 'duedate']));
+        $task->update($validated); 
 
+        if ($request->hasFile('attachment')) {
+            $file = $request->file('attachment');
+            $path = $file->store('attachments', 'public');
+            
+            $task->attachments()->create([
+                'filename' => $file->getClientOriginalName(),
+                'file_path' => $path,
+                'mime_type' => $file->getMimeType(),
+            ]);
+        }
+        
         return redirect()->route('tasks.index')
-                         ->with('success', 'Task updated successfully!');
+                        ->with('success', 'Task updated successfully!');;
     }
 
     /**
@@ -97,23 +129,26 @@ class TaskController extends Controller
      */
     public function destroy(Task $task)
     {
+        $this->authorize('delete', $task);
         $task->delete();
 
         return redirect()->route('tasks.index')
-                         ->with('success', 'Task deleted.');
+                     ->with('success', 'Task deleted.');
     }
 
-    public function toggle(Task $task)
-    {
-        $task->update([
-            'status' => $task-> status === 'pending' ? 'done' : 'pending',
-        ]);
+    // public function toggle(Task $task)
+    // {
+    //     $this->authorize('update', $task);
+    //     $task->update([
+    //         'status' => $task-> status === 'pending' ? 'done' : 'pending',
+    //     ]);
 
-        return response()->json(['status' => $task->status]);
-    }
+    //     return response()->json(['status' => $task->status]);
+    // }
 
     public function toggleAjax(Task $task)
     {
+        $this->authorize('update', $task);
         $task->update([
             'status' => $task->status === 'pending' ? 'done' : 'pending',
         ]);

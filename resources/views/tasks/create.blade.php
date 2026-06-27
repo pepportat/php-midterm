@@ -2,7 +2,7 @@
 @section('title', 'New Task')
 @section('content')
 <h2>Create Task</h2>
-<form action="{{ route('tasks.store') }}" method="POST">
+<form action="{{ route('tasks.store') }}" method="POST" enctype="multipart/form-data">
     @csrf
     @include('tasks._form')
     <a href="{{ route('tasks.index') }}" class="btn btn-secondary">Cancel</a>
