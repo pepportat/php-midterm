@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title', 'New Task')
 @section('content')
-<h2>Create Task</h2>
+<h2>Add Activity</h2>
 <form action="{{ route('tasks.store') }}" method="POST" enctype="multipart/form-data">
     @csrf
     @include('tasks._form')

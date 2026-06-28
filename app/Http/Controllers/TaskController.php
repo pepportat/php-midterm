@@ -16,14 +16,25 @@ class TaskController extends Controller
         $groupId = $request->query('group_id');
         
         // Filter task by group, status and search term in description as well as title
-        $tasks = auth()->user()->tasks()
+        $tasks = Task::where(function ($query) {
+                $query->where(function ($q) {
+                    $q->whereNull('group_id')
+                    ->where('user_id', auth()->id());
+                })
+
+                ->orWhereHas('group.members', function ($q) {
+                    $q->where('users.id', auth()->id());
+                });
+            })
             ->when($status, fn($query) => $query->where('status', $status))
-            ->when($searchterm, fn($query) => $query->where('title', 'like', "%$searchterm%"))
+            ->when($searchterm, fn($query) => $query->where(function ($q) use ($searchterm) {
+                $q->where('title', 'like', "%{$searchterm}%")
+                ->orWhere('description', 'like', "%{$searchterm}%");
+            }))
             ->when($groupId, fn($query) => $query->where('group_id', $groupId))
-            ->orderBy('duedate', 'asc')
+            ->orderBy('duedate')
             ->paginate(5)
             ->withQueryString();
-
         $groups = auth()->user()->groups;     
 
 
@@ -86,7 +97,6 @@ class TaskController extends Controller
      */
     public function edit(Task $task)
     {
-        // return view('tasks.edit', compact('task'));
         $this->authorize('update', $task); 
         $groups = auth()->user()->groups;
         return view('tasks.edit', compact('task', 'groups'));

@@ -335,7 +335,6 @@
         @auth
             <a href="{{ route('tasks.create') }}" class="btn-accent">Plan activity</a>
             <a href="{{ route('groups.create') }}" class="btn-accent">Create Group</a>
-            <a href="{{ route('profile.edit') }}" class="nav-link">Profile</a>
             <form method="POST" action="{{ route('logout') }}" style="display:inline">
                 @csrf
                 <button type="submit" class="nav-link" style="background:none; border:none; cursor:pointer; padding:0;">Logout</button>

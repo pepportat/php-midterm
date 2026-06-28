@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title', 'Edit Task')
 @section('content')
-<h2>Edit Task</h2>
+<h2>Edit Activity</h2>
 <!-- <form action="{{ route('tasks.update', $task) }}" method="POST"> -->
     <form action="{{ route('tasks.update', $task) }}" method="POST" enctype="multipart/form-data">
 

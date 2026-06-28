@@ -5,7 +5,7 @@
 @section('content')
 
 <div class="d-flex align-items-baseline gap-3 mb-4">
-    <h2 style="margin:0">All tasks</h2>
+    <h2 style="margin:0">All Activities</h2>
     <span style="color:var(--muted); font-size:12px">{{ $tasks->total() }} total</span>
 </div>
 <form>
@@ -99,7 +99,7 @@
         <tr>
             <td colspan="4">
                 <div class="empty-state">
-                    <div>No tasks here</div>
+                    <div>No Activity here</div>
                     <a href="{{ route('tasks.create') }}" style="color:var(--accent)">Create one →</a>
                 </div>
             </td>
